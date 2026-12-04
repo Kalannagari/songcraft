@@ -2,6 +2,8 @@
 
 A single-user recording studio for turning a short description into a song with vocals and accompaniment. Choose a duration and vocal language, preview and edit lyrics, or generate an instrumental. Every take has a persistent library entry and a downloadable WAV. Variations keep the original take.
 
+**[Listen to Last Train Home](examples/last-train-home.wav)**, a 30-second vocal take generated on a Core i5-1235U laptop with 16 GB RAM. The prompt requested warm acoustic indie-pop, fingerpicked guitar and a hopeful English chorus about catching the last train home. The measured prompt-to-file time was 207 seconds. The browser played and downloaded the stereo 48 kHz WAV. A local transcription recovered several written verse lines; it did not identify the chorus. Short drafts are capped by duration to help lyrics fit the audio.
+
 ## Run on Windows
 
 Requires 64-bit Windows, Python 3.12, Node.js 22, npm, and about 6 GB free for the native engines, models and studio dependencies. The first launch downloads approximately 4.4 GB of model weights. Open two PowerShell terminals in the repository root.
