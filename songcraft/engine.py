@@ -70,6 +70,7 @@ class AceEngine:
                 "vocal_language": song["language"],
                 "audio_duration": song["seconds"],
                 "audio_format": "wav",
+                **({"key_scale": song["key_scale"]} if song.get("key_scale") else {}),
                 "batch_size": 1,
                 "thinking": False,
                 "use_format": False,

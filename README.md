@@ -24,6 +24,12 @@ Open **http://127.0.0.1:8091**, enter a song prompt and select **Generate song**
 
 The local songwriter runs Qwen2.5-1.5B-Instruct through llama.cpp on port 8086. It writes a verse and chorus around the prompt. The [acestep.cpp runtime](https://github.com/ServeurpersoCom/acestep.cpp/tree/973517be024ff8b6bbd50e0adc9e308ab2ed71b3) renders those lyrics with a quantized Turbo diffusion model, text encoder and audio decoder. The compact music language model is available as an alternative planner when the writer URL is explicitly set to an empty string. Runtime and model files are fetched from their publishers and checksum-verified on startup. The exact sources and hashes are in [the runtime manifest](scripts/runtime.json). Generation quality and timing depend on the model, language, hardware, and prompt.
 
+## Telugu vocal engine
+
+Telugu takes render an instrumental with ACE-Step and a separate local melodic lead from the validated Telugu lyric sheet. The studio uses Piper with the Padmavathi voice, reshapes each phrase with Praat pitch-synchronous resynthesis, and mixes the lead above the accompaniment. The voice model downloads on first use (about 64 MB). Existing recordings keep their original audio. Use **Generate variation** to render an older take with the Telugu voice.
+
+The [Padmavathi voice](https://huggingface.co/rhasspy/piper-voices/blob/9642c3d66c983be64ac78d7c95eaa30aee17f638/te/te_IN/padmavathi/medium/MODEL_CARD) was trained by PravalX on [AI4Bharat IndicVoices-R](https://huggingface.co/datasets/ai4bharat/indicvoices_r), credited under CC BY 4.0. Songcraft changes pitch and timing and mixes the synthesized output with generated music.
+
 ## Use a cloud GPU
 
 Keep Songcraft on the laptop and run the official [ACE-Step API server](https://github.com/ACE-Music/ACE-Step-1.5/tree/ca1e85fe9430179831e6bc6be790c332190a3866) on a GPU host. Use a release with `/v1/create_sample`, `/release_task`, `/query_result`, and `/v1/audio`. Enable the language model with `ACESTEP_INIT_LLM=true`. Follow the upstream installation guide for your GPU. Expose the engine over an authenticated HTTPS endpoint or an SSH tunnel.

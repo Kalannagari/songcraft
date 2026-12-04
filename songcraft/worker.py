@@ -5,6 +5,7 @@ import time
 
 from .engine import EngineError, verify_audio
 from .telugu import prepare_lyrics
+from .telugu_voice import mix_lead
 
 log = logging.getLogger(__name__)
 
@@ -32,16 +33,34 @@ async def process(library, engine, song):
         library.update(key, "draft")
         return
     if not song.get("remote_id"):
-        task = await engine.submit(song)
-        library.update(key, "rendering", remote_id=task)
+        telugu_lead = song["language"] == "te" and not song["instrumental"]
+        render = song
+        if telugu_lead:
+            render = dict(
+                song,
+                lyrics="[Instrumental]",
+                instrumental=True,
+                language="unknown",
+                caption="Instrumental accompaniment in C major, no singing or speech. "
+                + song["prompt"],
+                key_scale="C major",
+            )
+        task = await engine.submit(render)
+        library.update(key, "rendering", remote_id=task, telugu_lead=telugu_lead)
+        song = library.get(key)
     else:
         task = song["remote_id"]
     route = await engine.result(task)
     library.update(key, "verifying")
     target = library.directory / f"{key}.wav"
     temp = target.with_suffix(".part")
+    backing = target.with_suffix(".backing")
     try:
-        await engine.save(route, temp)
+        if song.get("telugu_lead"):
+            await engine.save(route, backing)
+            await asyncio.to_thread(mix_lead, backing, temp, song["lyrics"])
+        else:
+            await engine.save(route, temp)
         duration = await asyncio.to_thread(verify_audio, temp)
         if abs(duration - song["seconds"]) > max(3, song["seconds"] * 0.15):
             raise EngineError(
@@ -51,6 +70,7 @@ async def process(library, engine, song):
         library.update(key, "ready", actual_seconds=duration, finished=time.time())
     finally:
         temp.unlink(missing_ok=True)
+        backing.unlink(missing_ok=True)
 
 
 async def run(library, engine):

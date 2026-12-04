@@ -305,6 +305,9 @@ function Studio() {
               />
               Instrumental only
             </label>
+            {form.language === "te" && !form.instrumental && (
+              <p className="language-note">Telugu vocals use a synthesized melodic voice. Preview the lyrics to check the wording before generating.</p>
+            )}
             {!form.instrumental && (
               <details
                 className="custom-lyrics"

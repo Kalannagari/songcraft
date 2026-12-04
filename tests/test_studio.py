@@ -117,10 +117,12 @@ class StudioTests(unittest.TestCase):
 
                 spec = json.loads(req.content)
                 self.assertEqual(spec["duration"], 240)
-                self.assertEqual(spec["vocal_language"], "te")
                 if req.url.path == "/synth":
-                    self.assertIn("వెన్నెల", spec["lyrics"])
-                    self.assertIn("Telugu", spec["caption"])
+                    self.assertEqual(spec["lyrics"], "[Instrumental]")
+                    self.assertEqual(spec["vocal_language"], "unknown")
+                    self.assertEqual(spec["keyscale"], "C major")
+                else:
+                    self.assertEqual(spec["vocal_language"], "te")
                 return httpx.Response(200, json={"id": req.url.path[1:]})
             if "result" not in req.url.params:
                 return httpx.Response(200, json={"status": "done"})
@@ -141,10 +143,17 @@ class StudioTests(unittest.TestCase):
 
         with (
             tempfile.TemporaryDirectory() as folder,
+            patch("songcraft.worker.mix_lead") as mix,
             TestClient(
                 create_app(folder, lambda: engine_for(handle, NativeEngine))
             ) as api,
         ):
+
+            def mix_fixture(backing, output, lyrics):
+                self.assertIn("వెన్నెల", lyrics)
+                output.write_bytes(backing.read_bytes())
+
+            mix.side_effect = mix_fixture
             take = api.post(
                 "/api/songs",
                 json={"prompt": "Moonlit folk", "seconds": 240, "language": "te"},
@@ -152,6 +161,7 @@ class StudioTests(unittest.TestCase):
             self.assertEqual(
                 await_take(api, take["id"], "ready")["actual_seconds"], 240
             )
+            mix.assert_called_once()
 
     def test_queue_limit_and_recovery(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -477,3 +477,9 @@ select:focus-visible {
 .song-type {
   margin-bottom: 16px;
 }
+.language-note {
+  color: #d5c8df;
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0 0 20px;
+}

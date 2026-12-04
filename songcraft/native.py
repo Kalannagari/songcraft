@@ -82,6 +82,7 @@ class NativeEngine:
                 "duration": song["seconds"],
                 "vocal_language": song["language"],
                 "output_format": "wav16",
+                **({"keyscale": song["key_scale"]} if song.get("key_scale") else {}),
                 "seed": -1,
                 "synth_batch_size": 1,
             },
