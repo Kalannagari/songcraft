@@ -1,0 +1,74 @@
+[
+  {
+    "folder": "models",
+    "name": "Qwen3-Embedding-0.6B-Q8_0.gguf",
+    "sha256": "972f23255e46adfe744a0eb9a0039f3c63988f65753b0968d776e8b27168c321",
+    "url": "https://huggingface.co/Serveurperso/ACE-Step-1.5-GGUF/resolve/666ac70204440867d8c01ba4b119cc79c95b370a/Qwen3-Embedding-0.6B-Q8_0.gguf"
+  },
+  {
+    "folder": "models",
+    "name": "acestep-5Hz-lm-0.6B-Q8_0.gguf",
+    "sha256": "bdaf9e292d4470f31c19cafeaca1b74936a114667e3a85e5d33b65247e9908ec",
+    "url": "https://huggingface.co/Serveurperso/ACE-Step-1.5-GGUF/resolve/666ac70204440867d8c01ba4b119cc79c95b370a/acestep-5Hz-lm-0.6B-Q8_0.gguf"
+  },
+  {
+    "folder": "models",
+    "name": "acestep-v15-turbo-Q4_K_M.gguf",
+    "sha256": "55b4d8514850f3d0f82536f37e99673aaf48df802b5ae5b153eea32a2e2daa5e",
+    "url": "https://huggingface.co/Serveurperso/ACE-Step-1.5-GGUF/resolve/666ac70204440867d8c01ba4b119cc79c95b370a/acestep-v15-turbo-Q4_K_M.gguf"
+  },
+  {
+    "folder": "models",
+    "name": "vae-BF16.gguf",
+    "sha256": "0599862ac5d15cd308e1d2e368373aea6c02e25ebd1737ad4a4562a0901b0ef8",
+    "url": "https://huggingface.co/Serveurperso/ACE-Step-1.5-GGUF/resolve/666ac70204440867d8c01ba4b119cc79c95b370a/vae-BF16.gguf"
+  },
+  {
+    "folder": "cpu",
+    "name": "ace-server.exe",
+    "sha256": "b0181fb1f8bbb06f44be91bd51a963d05cdae2d95a5a9e8c78a9c4e4eeeacecd",
+    "url": "https://www.serveurperso.com/temp/acestep.cpp-win64/build/Release/ace-server.exe"
+  },
+  {
+    "folder": "cpu",
+    "name": "ggml-base.dll",
+    "sha256": "3de12f718a74e7924fb8ff6495e1826c378bf59979434b990efc80d4253d4997",
+    "url": "https://www.serveurperso.com/temp/acestep.cpp-win64/build/Release/ggml-base.dll"
+  },
+  {
+    "folder": "cpu",
+    "name": "ggml-cpu-alderlake.dll",
+    "sha256": "94f6caf4a3f91b7beba30706d63595570918dbe5e7cfba01d6eada9b6fa87e0c",
+    "url": "https://www.serveurperso.com/temp/acestep.cpp-win64/build/Release/ggml-cpu-alderlake.dll"
+  },
+  {
+    "folder": "cpu",
+    "name": "ggml-cpu-haswell.dll",
+    "sha256": "8f84a948faa0373db9f6118a8cd9a17a6aa210970908b247e0729250a4c48495",
+    "url": "https://www.serveurperso.com/temp/acestep.cpp-win64/build/Release/ggml-cpu-haswell.dll"
+  },
+  {
+    "folder": "cpu",
+    "name": "ggml-cpu-x64.dll",
+    "sha256": "b5b31b67086358f55dd196648f5fd6e689efd1e5080de5f5eb176fa83363f8f5",
+    "url": "https://www.serveurperso.com/temp/acestep.cpp-win64/build/Release/ggml-cpu-x64.dll"
+  },
+  {
+    "folder": "cpu",
+    "name": "ggml.dll",
+    "sha256": "dc4b19b0cc936ba342c4bccd287e9058edd7ec27c923652f0d791ffaac75c9db",
+    "url": "https://www.serveurperso.com/temp/acestep.cpp-win64/build/Release/ggml.dll"
+  },
+  {
+    "folder": "writer",
+    "name": "llama-b12973-bin-win-cpu-x64.zip",
+    "sha256": "617e10f8d9ad0029660fa2507c330e2141f98fb29c8712af6f4e4af7a2b3785f",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12973/llama-b12973-bin-win-cpu-x64.zip"
+  },
+  {
+    "folder": "writer",
+    "name": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+    "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+    "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf"
+  }
+]
