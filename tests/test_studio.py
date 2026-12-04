@@ -15,11 +15,11 @@ from songcraft.native import NativeEngine
 from songcraft.store import Library, QueueFull
 
 
-def fixture_audio():
+def fixture_audio(seconds=30):
     file = io.BytesIO()
     with wave.open(file, "wb") as out:
         out.setparams((1, 2, 8000, 0, "NONE", ""))
-        out.writeframes(b"\x10\x00\xf0\xff" * 120000)
+        out.writeframes(b"\x10\x00\xf0\xff" * (4000 * seconds))
     return file.getvalue()
 
 
@@ -94,10 +94,15 @@ class StudioTests(unittest.TestCase):
                 self.assertIn("attachment", audio.headers["content-disposition"])
 
     def test_native_http_multipart(self):
-        payload = fixture_audio()
+        payload = fixture_audio(240)
 
         def handle(req):
             if req.url.path in {"/lm", "/synth"}:
+                import json
+
+                spec = json.loads(req.content)
+                self.assertEqual(spec["duration"], 240)
+                self.assertEqual(spec["vocal_language"], "te")
                 return httpx.Response(200, json={"id": req.url.path[1:]})
             if "result" not in req.url.params:
                 return httpx.Response(200, json={"status": "done"})
@@ -122,8 +127,13 @@ class StudioTests(unittest.TestCase):
                 create_app(folder, lambda: engine_for(handle, NativeEngine))
             ) as api,
         ):
-            take = api.post("/api/songs", json={"prompt": "Moonlit folk"}).json()
-            self.assertEqual(await_take(api, take["id"], "ready")["actual_seconds"], 30)
+            take = api.post(
+                "/api/songs",
+                json={"prompt": "Moonlit folk", "seconds": 240, "language": "te"},
+            ).json()
+            self.assertEqual(
+                await_take(api, take["id"], "ready")["actual_seconds"], 240
+            )
 
     def test_queue_limit_and_recovery(self):
         with tempfile.TemporaryDirectory() as folder:

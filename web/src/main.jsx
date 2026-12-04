@@ -1,6 +1,15 @@
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
+import languages from "../../songcraft/languages.json";
 import "./studio.css";
+
+function durationLabel(seconds) {
+  return seconds % 60
+    ? seconds < 60
+      ? seconds + " sec"
+      : Math.floor(seconds / 60) + " min 30 sec"
+    : seconds / 60 + " min";
+}
 
 const starting = {
   prompt: "",
@@ -210,28 +219,22 @@ function Studio() {
                   value={form.seconds}
                   onChange={(e) => change("seconds", +e.target.value)}
                 >
-                  {[30, 60, 90].map((x) => (
+                  {[30, 60, 90, 120, 180, 210, 240].map((x) => (
                     <option key={x} value={x}>
-                      {x} seconds
+                      {durationLabel(x)}
                     </option>
                   ))}
                 </select>
               </div>
               <div>
-                <label htmlFor="language">Vocal language</label>
+                <label htmlFor="language">Song language</label>
                 <select
                   id="language"
                   disabled={form.instrumental}
                   value={form.language}
                   onChange={(e) => change("language", e.target.value)}
                 >
-                  {Object.entries({
-                    en: "English",
-                    es: "Spanish",
-                    fr: "French",
-                    ja: "Japanese",
-                    hi: "Hindi",
-                  }).map(([k, v]) => (
+                  {Object.entries(languages).map(([k, v]) => (
                     <option key={k} value={k}>
                       {v}
                     </option>
@@ -248,7 +251,10 @@ function Studio() {
               Instrumental only
             </label>
             {!form.instrumental && (
-              <details className="custom-lyrics" open={form.caption ? true : undefined}>
+              <details
+                className="custom-lyrics"
+                open={form.caption ? true : undefined}
+              >
                 <summary>Use your own lyrics</summary>
                 <label htmlFor="lyrics">Lyrics for this take</label>
                 <textarea
@@ -287,8 +293,11 @@ function Studio() {
             {detail ? (
               <div className="take" key={detail.id}>
                 <div className="eyebrow">
-                  TAKE {detail.id.slice(0, 6).toUpperCase()} · {detail.seconds}{" "}
-                  S
+                  TAKE {detail.id.slice(0, 6).toUpperCase()} ·{" "}
+                  {durationLabel(detail.seconds)} �{" "}
+                  {detail.instrumental
+                    ? "Instrumental"
+                    : languages[detail.language]}
                 </div>
                 <h3>{detail.prompt}</h3>
                 <p role="status">{labels[detail.state]}</p>
@@ -366,7 +375,8 @@ function Studio() {
                   <b>♪</b>
                   <span>{s.prompt}</span>
                   <small>
-                    {labels[s.state]} · {s.seconds}s
+                    {labels[s.state]} · {durationLabel(s.seconds)} �{" "}
+                    {s.instrumental ? "Instrumental" : languages[s.language]}
                   </small>
                 </button>
               ))}

@@ -15,5 +15,11 @@ try {
         npm.cmd run build
         if ($LASTEXITCODE) { throw 'Frontend build failed.' }
     } finally { Pop-Location }
-    & .venv/Scripts/python.exe -m uvicorn songcraft.app:app --host 127.0.0.1 --port 8091
+    $port = 8091
+    if (Test-Path 'data/launcher.json') {
+        $instance = Get-Content 'data/launcher.json' -Raw | ConvertFrom-Json
+        $port = [int]$instance.port
+        if (!$env:SONGCRAFT_DATA) { $env:SONGCRAFT_DATA = $instance.data }
+    }
+    & .venv/Scripts/python.exe -m uvicorn songcraft.app:app --host 127.0.0.1 --port $port
 } finally { Pop-Location }

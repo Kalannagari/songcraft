@@ -1,6 +1,7 @@
 import asyncio
 import os
 from contextlib import asynccontextmanager, suppress
+from enum import Enum
 from pathlib import Path
 from typing import Literal
 
@@ -13,15 +14,21 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .engine import AceEngine
 from .native import NativeEngine
+from .songwriter import LANGUAGES
 from .store import Library, QueueFull
 from .worker import run
 
 
+SongLanguage = Enum("SongLanguage", {code: code for code in LANGUAGES}, type=str)
+
+
 class Song(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    model_config = ConfigDict(
+        str_strip_whitespace=True, extra="forbid", use_enum_values=True
+    )
     prompt: str = Field(min_length=3, max_length=2000)
-    seconds: Literal[30, 60, 90] = 30
-    language: Literal["en", "es", "fr", "ja", "hi"] = "en"
+    seconds: Literal[30, 60, 90, 120, 180, 210, 240] = 30
+    language: SongLanguage = "en"
     instrumental: bool = False
     preview: bool = False
     lyrics: str = Field(default="", max_length=8000)

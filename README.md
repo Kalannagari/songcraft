@@ -1,6 +1,6 @@
 # Songcraft
 
-A single-user recording studio for turning a short description into a song with vocals and accompaniment. Choose a duration and vocal language, preview and edit lyrics, or generate an instrumental. Every take has a persistent library entry and a downloadable WAV. Variations keep the original take.
+A single-user recording studio for turning a short description into a song with vocals and accompaniment. Choose a duration from 30 seconds to 4 minutes and one of 50 vocal languages, preview and edit lyrics, or generate an instrumental. Every take has a persistent library entry and a downloadable WAV. Variations keep the original take.
 
 **[Listen to Last Train Home](examples/last-train-home.wav)**, a 30-second vocal take generated on a Core i5-1235U laptop with 16 GB RAM. The prompt requested warm acoustic indie-pop, fingerpicked guitar and a hopeful English chorus about catching the last train home. The measured prompt-to-file time was 207 seconds. The browser played and downloaded the stereo 48 kHz WAV. A local transcription recovered several written verse lines; it did not identify the chorus. Short drafts are capped by duration to help lyrics fit the audio.
 
@@ -20,7 +20,7 @@ Requires 64-bit Windows, Python 3.12, Node.js 22, npm, and about 6 GB free for t
 .\scripts\start-studio.ps1
 ```
 
-Open **http://127.0.0.1:8091**, enter a song prompt and select **Generate song**. For a lyric revision, select **Preview lyrics**, open the draft, choose **Edit lyrics in composer**, and generate the revised take. Background jobs continue when the browser closes. Local tracks and SQLite metadata live under `data/`. Close either terminal with Ctrl+C.
+Open **http://127.0.0.1:8091**, enter a song prompt and select **Generate song**. For a lyric revision, select **Preview lyrics**, open the draft, choose **Edit lyrics in composer**, and generate the revised take. For a full-length song, choose **3 min**, **3 min 30 sec**, or **4 min** and select **Song language**. You can write the prompt in a different language. Pasted lyrics are sung as supplied. Long CPU renders can take tens of minutes. Background jobs continue when the browser closes. Local tracks and SQLite metadata live under `data/`. Close either terminal with Ctrl+C.
 
 The local songwriter runs Qwen2.5-1.5B-Instruct through llama.cpp on port 8086. It writes a verse and chorus around the prompt. The [acestep.cpp runtime](https://github.com/ServeurpersoCom/acestep.cpp/tree/973517be024ff8b6bbd50e0adc9e308ab2ed71b3) renders those lyrics with a quantized Turbo diffusion model, text encoder and audio decoder. The compact music language model is available as an alternative planner when the writer URL is explicitly set to an empty string. Runtime and model files are fetched from their publishers and checksum-verified on startup. The exact sources and hashes are in [the runtime manifest](scripts/runtime.json). Generation quality and timing depend on the model, language, hardware, and prompt.
 

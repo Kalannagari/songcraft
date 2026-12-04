@@ -1,20 +1,19 @@
 """Write short, singable lyrics before passing them to the music renderer."""
 
+import json
+from pathlib import Path
+
 import httpx
 
 from .engine import EngineError
 
-LANGUAGES = {
-    "en": "English",
-    "es": "Spanish",
-    "fr": "French",
-    "hi": "Hindi",
-    "ja": "Japanese",
-}
+LANGUAGES = json.loads(
+    Path(__file__).with_name("languages.json").read_text(encoding="utf-8")
+)
 
 
 async def write_lyrics(client, url, song):
-    lines = {30: 6, 60: 12, 90: 18}[song["seconds"]]
+    lines = song["seconds"] // 5
     response = await client.post(
         url.rstrip("/") + "/v1/chat/completions",
         json={
@@ -32,12 +31,13 @@ async def write_lyrics(client, url, song):
                     "role": "user",
                     "content": (
                         f"Write {lines} short lines for a {song['seconds']}-second song in {LANGUAGES[song['language']]}. "
+                        "Use the selected language even if the brief is written in another language. "
                         f"Song brief: {song['prompt']}"
                     ),
                 },
             ],
             "temperature": 0.65,
-            "max_tokens": 400 if lines < 10 else 750,
+            "max_tokens": min(1200, max(400, lines * 36)),
         },
     )
     try:
