@@ -27,6 +27,30 @@ const examples = {
   "Neon house":
     "A driving house track about the city waking up at midnight, with pulsing bass and sparkling arpeggios.",
 };
+const songTypes = [
+  "Pop",
+  "Rock",
+  "Hip-hop / Rap",
+  "R&B / Soul",
+  "Acoustic folk",
+  "Country",
+  "Jazz",
+  "Classical",
+  "Electronic dance",
+  "Lo-fi",
+  "Indian film",
+  "Devotional",
+  "Romantic ballad",
+  "Party anthem",
+  "Lullaby",
+];
+
+function readSongType(prompt) {
+  const [firstLine, ...lines] = prompt.split("\n");
+  const type = songTypes.find((name) => firstLine === "Song type: " + name);
+  return type ? { type, prompt: lines.join("\n") } : { type: "", prompt };
+}
+
 const labels = {
   ready: "Ready to play",
   draft: "Lyrics ready",
@@ -75,6 +99,7 @@ function Cassette() {
 }
 
 function Studio() {
+  const [songType, setSongType] = useState("");
   const [form, setForm] = useState(starting),
     [songs, setSongs] = useState([]),
     [offset, setOffset] = useState(0);
@@ -90,6 +115,10 @@ function Studio() {
       ...(field === "prompt" ? { caption: "" } : {}),
     }));
   }
+  const brief = songType
+    ? ["Song type: " + songType, form.prompt.trim()].filter(Boolean).join("\n")
+    : form.prompt.trim();
+  const canCompose = !busy && brief.length >= 3 && brief.length <= 2000;
   useEffect(() => {
     let active = true;
     async function poll() {
@@ -152,11 +181,14 @@ function Studio() {
     }
   }
   function editLyrics() {
-    setForm(
-      Object.fromEntries(
+    const saved = readSongType(detail.prompt);
+    setSongType(saved.type);
+    setForm({
+      ...Object.fromEntries(
         Object.keys(starting).map((k) => [k, detail[k] ?? starting[k]]),
       ),
-    );
+      prompt: saved.prompt,
+    });
     requestAnimationFrame(() => document.querySelector("#lyrics")?.focus());
   }
   return (
@@ -192,7 +224,24 @@ function Studio() {
             <div className="section-title">
               <span className="light" /> <h2>Compose</h2>
             </div>
-            <label htmlFor="prompt">Song prompt</label>
+            <label htmlFor="song-type">Song type</label>
+            <select
+              className="song-type"
+              id="song-type"
+              value={songType}
+              onChange={(e) => {
+                setSongType(e.target.value);
+                change("caption", "");
+              }}
+            >
+              <option value="">Choose from my prompt</option>
+              {songTypes.map((type) => (
+                <option key={type}>{type}</option>
+              ))}
+            </select>
+            <label htmlFor="prompt">
+              {songType ? "Song idea (optional)" : "Song prompt"}
+            </label>
             <textarea
               id="prompt"
               rows="4"
@@ -201,6 +250,12 @@ function Studio() {
               onChange={(e) => change("prompt", e.target.value)}
               placeholder="A dusty soul groove about finding an old photograph, with brushed drums and a soaring chorus…"
             />
+            {brief.length > 2000 && (
+              <p role="alert">
+                Shorten your idea by {brief.length - 2000} characters to include
+                this song type.
+              </p>
+            )}
             <div className="examples">
               {Object.keys(examples).map((key) => (
                 <button
@@ -269,15 +324,15 @@ function Studio() {
             <div className="actions">
               <button
                 className="primary"
-                disabled={busy || form.prompt.trim().length < 3}
-                onClick={() => submit(form)}
+                disabled={!canCompose}
+                onClick={() => submit({ ...form, prompt: brief })}
               >
                 ♫ &nbsp; Generate song
               </button>
               {!form.instrumental && (
                 <button
-                  disabled={busy || form.prompt.trim().length < 3}
-                  onClick={() => submit(form, true)}
+                  disabled={!canCompose}
+                  onClick={() => submit({ ...form, prompt: brief }, true)}
                 >
                   Preview lyrics
                 </button>

@@ -473,3 +473,7 @@ select:focus-visible {
     margin-bottom: 17px;
   }
 }
+
+.song-type {
+  margin-bottom: 16px;
+}
