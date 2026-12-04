@@ -4,6 +4,7 @@ import os
 import time
 
 from .engine import EngineError, verify_audio
+from .telugu import prepare_lyrics
 
 log = logging.getLogger(__name__)
 
@@ -13,6 +14,18 @@ async def process(library, engine, song):
     if not song.get("caption") or not song.get("lyrics"):
         library.update(key, "planning")
         caption, lyrics = await engine.plan(song)
+        library.update(key, "planning", caption=caption, lyrics=lyrics)
+        song = library.get(key)
+    if (
+        song["language"] == "te"
+        and not song["instrumental"]
+        and not song.get("remote_id")
+    ):
+        lyrics = await asyncio.to_thread(prepare_lyrics, song["lyrics"])
+        direction = "Telugu-language song; sing these Telugu lyrics with clear Telugu pronunciation."
+        caption = song["caption"]
+        if not caption.startswith(direction):
+            caption = f"{direction} {caption}"
         library.update(key, "planning", caption=caption, lyrics=lyrics)
         song = library.get(key)
     if song["preview"]:

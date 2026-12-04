@@ -4,6 +4,7 @@ import tempfile
 import time
 import unittest
 import wave
+from unittest.mock import patch
 from pathlib import Path
 
 import httpx
@@ -13,6 +14,7 @@ from songcraft.app import create_app
 from songcraft.engine import AceEngine, EngineError, verify_audio
 from songcraft.native import NativeEngine
 from songcraft.store import Library, QueueFull
+from songcraft.telugu import prepare_lyrics
 
 
 def fixture_audio(seconds=30):
@@ -44,6 +46,19 @@ def await_take(api, key, expected):
 
 
 class StudioTests(unittest.TestCase):
+    def test_telugu_converts_legacy_english_draft_and_checks_every_line(self):
+        with patch(
+            "songcraft.telugu.translate_lines", return_value=["నా కల నిజమవుతుంది"]
+        ) as translate:
+            self.assertEqual(
+                prepare_lyrics("Verse 1: My dream comes true\n[Chorus]\nనేను గెలుస్తాను"),
+                "[Verse 1]\nనా కల నిజమవుతుంది\n[Chorus]\nనేను గెలుస్తాను",
+            )
+            translate.assert_called_once_with(["My dream comes true"])
+        with patch("songcraft.telugu.translate_lines", return_value=["Still English"]):
+            with self.assertRaises(EngineError):
+                prepare_lyrics("My song")
+
     def test_preview_edit_render_reopen(self):
         import json
 
@@ -103,12 +118,15 @@ class StudioTests(unittest.TestCase):
                 spec = json.loads(req.content)
                 self.assertEqual(spec["duration"], 240)
                 self.assertEqual(spec["vocal_language"], "te")
+                if req.url.path == "/synth":
+                    self.assertIn("వెన్నెల", spec["lyrics"])
+                    self.assertIn("Telugu", spec["caption"])
                 return httpx.Response(200, json={"id": req.url.path[1:]})
             if "result" not in req.url.params:
                 return httpx.Response(200, json={"status": "done"})
             if req.url.params["id"] == "lm":
                 return httpx.Response(
-                    200, json=[{"lyrics": "[Verse]\nMoonlight", "caption": "folk"}]
+                    200, json=[{"lyrics": "[Verse]\nవెన్నెల", "caption": "folk"}]
                 )
             body = (
                 b"--abc\r\nContent-Type: audio/wav\r\n\r\n"

@@ -14,6 +14,10 @@ LANGUAGES = json.loads(
 
 async def write_lyrics(client, url, song):
     lines = song["seconds"] // 5
+    # The dedicated English-to-Telugu translator handles the final sung text.
+    draft_language = (
+        "English" if song["language"] == "te" else LANGUAGES[song["language"]]
+    )
     response = await client.post(
         url.rstrip("/") + "/v1/chat/completions",
         json={
@@ -30,7 +34,7 @@ async def write_lyrics(client, url, song):
                 {
                     "role": "user",
                     "content": (
-                        f"Write {lines} short lines for a {song['seconds']}-second song in {LANGUAGES[song['language']]}. "
+                        f"Write {lines} short lines for a {song['seconds']}-second song in {draft_language}. "
                         "Use the selected language even if the brief is written in another language. "
                         f"Song brief: {song['prompt']}"
                     ),
